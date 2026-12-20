@@ -17,7 +17,7 @@
 body, h1, h2, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 a { color: inherit; text-underline-offset: 3px; }
-button, input, textarea { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--copilot); outline-offset: 2px; }
 button { cursor: pointer; border: 1px solid transparent; border-radius: 8px; padding: 8px 14px; background: none; }
 button:disabled { cursor: default; opacity: 0.5; }
@@ -48,6 +48,10 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .top { grid-area: top; display: flex; align-items: center; gap: 14px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
 .top strong { white-space: nowrap; }
 .top a { color: var(--muted); margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+select { max-width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); text-overflow: ellipsis; }
+.picker { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.picker input { max-width: 240px; padding-block: 6px; }
+.picker button { padding-block: 6px; }
 .top button { white-space: nowrap; }
 .workspace > .banner { grid-area: error; border-bottom: 1px solid var(--line); }
 .chats { grid-area: chats; }
@@ -123,4 +127,14 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
   .tabs button { border-radius: 0; padding: 12px 4px; color: var(--muted); }
   .tabs [aria-pressed='true'] { color: var(--ink); font-weight: 600; box-shadow: inset 0 2px var(--ink); }
   .messages, .composer, .state, .title { padding-inline: 16px; }
+}
+
+/* Which project is open matters more here than the app's name. */
+@media (max-width: 560px) {
+  .top strong { display: none; }
+  .top { padding-inline: 12px; gap: 10px; }
+  .top a { overflow: visible; }
+  .top:has(form) > :is(a, button) { display: none; }
+  .top form { flex: 1; }
+  .top form input { flex: 1; max-width: none; min-width: 0; }
 }

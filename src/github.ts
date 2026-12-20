@@ -54,6 +54,14 @@ export function explain(status: number, message: string, repo: string): string {
   return `GitHub answered with an error: ${message}`;
 }
 
+class GitHubError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export class GitHub {
   private readonly session: Session;
   constructor(session: Session) {
@@ -78,7 +86,7 @@ export class GitHub {
       throw new Error('GitHub can’t be reached. Check your connection.');
     }
     const data = (await response.json().catch(() => ({}))) as T & { message?: string };
-    if (!response.ok) throw new Error(explain(response.status, data.message ?? '', this.session.repo));
+    if (!response.ok) throw new GitHubError(response.status, explain(response.status, data.message ?? '', this.session.repo));
     return data;
   }
 
@@ -90,6 +98,19 @@ export class GitHub {
   repository = () => this.repo<Repository>('');
   pulls = () => this.repo<Pull[]>('/pulls?state=open&per_page=100');
   recentComments = () => this.repo<Comment[]>('/issues/comments?sort=created&direction=desc&per_page=100');
+
+  /**
+   * Any token can read a public repository, so reading proves nothing. This asks
+   * for an issue without a title, which GitHub refuses to create: as invalid when
+   * the token may write, and as forbidden when it may not.
+   */
+  async checkWriteAccess(): Promise<void> {
+    try {
+      await this.repo('/issues', 'POST', {});
+    } catch (error) {
+      if (!(error instanceof GitHubError) || error.status !== 422) throw error;
+    }
+  }
 
   /** Chats are also fetched separately, so that busy tasks don't push them off the list. */
   async issues(): Promise<Issue[]> {
