@@ -15,17 +15,26 @@ async function connect(session: Session): Promise<Connection> {
   if (user.login !== repository.owner.login) {
     throw new Error(`The agents listen only to ${repository.owner.login}, but this token belongs to ${user.login}.`);
   }
+  await github.checkWriteAccess();
   return { github, repository };
 }
 
 export function App() {
-  const [connection, setConnection] = useState<Connection>();
+  const [current, setCurrent] = useState<{ session: Session; connection: Connection }>();
   const [saved] = useState(loadSession);
 
-  if (connection) {
+  const open = async (session: Session, remember?: boolean) => {
+    const connection = await connect(session);
+    saveSession(session, remember);
+    setCurrent({ session, connection });
+  };
+
+  if (current) {
     return (
       <Workspace
-        {...connection}
+        key={current.session.repo}
+        {...current.connection}
+        onSwitch={(repo) => open({ token: current.session.token, repo })}
         onSignOut={() => {
           forgetSession();
           location.reload();
@@ -33,14 +42,5 @@ export function App() {
       />
     );
   }
-  return (
-    <SignIn
-      saved={saved}
-      onSignIn={async (session, remember) => {
-        const next = await connect(session);
-        if (remember !== undefined) saveSession(session, remember);
-        setConnection(next);
-      }}
-    />
-  );
+  return <SignIn saved={saved} onSignIn={open} />;
 }

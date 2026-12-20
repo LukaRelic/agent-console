@@ -1,7 +1,8 @@
 import { createServer } from 'node:http';
 
 // A small stand-in for GitHub's API, so the app can be tried without a token or
-// real agents. Agents answer after a few seconds. The token "bad" is rejected.
+// real agents. Agents answer after a few seconds. The token "bad" is rejected,
+// ai-testing has tasks, attendance-app is empty, and other repositories can't be written to.
 
 interface Row {
   id: number;
@@ -19,6 +20,8 @@ const render = (markdown: string) =>
     .split(/\n\n+/)
     .map((part) => (part === '---' ? '<hr>' : `<p>${escape(part).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>`))
     .join('\n');
+
+const REPOSITORY = /^\/repos\/(LukaRelic\/[\w.-]+)/;
 
 export function fakeGitHub(answerAfterMs: number) {
   const issue = (number: number, title: string, names: string[], state = 'open', body = 'Build it.') => ({
@@ -76,13 +79,19 @@ export function fakeGitHub(answerAfterMs: number) {
       });
       response.end(JSON.stringify(data));
     };
-    const route = `${request.method} ${url.pathname.replace(REPO, '')}`;
+    const name = REPOSITORY.exec(url.pathname)?.[1];
+    const route = `${request.method} ${url.pathname.replace(REPOSITORY, '')}`;
     const found = issues.find(({ number }) => number === Number(/\/issues\/(\d+)/.exec(route)?.[1]));
 
     if (request.method === 'OPTIONS') return reply(200, {});
     if (request.headers.authorization === 'Bearer bad') return reply(401, { message: 'Bad credentials' });
     if (route === 'GET /user') return reply(200, { login: 'LukaRelic' });
-    if (route === 'GET ') return reply(200, { full_name: 'LukaRelic/ai-testing', private: false, owner: { login: 'LukaRelic' } });
+    if (route === 'GET ') return reply(200, { full_name: name, private: false, owner: { login: 'LukaRelic' } });
+    if (name !== 'LukaRelic/ai-testing') {
+      if (request.method === 'GET') return reply(200, []);
+      if (name !== 'LukaRelic/attendance-app') return reply(403, { message: 'Resource not accessible by personal access token' });
+    }
+    if (route === 'POST /issues' && !input?.title) return reply(422, { message: 'Validation Failed' });
     if (route === 'GET /pulls') return reply(200, pulls);
     if (route === 'GET /issues/comments') return reply(200, rows.map(comment).reverse());
     if (route === 'GET /issues') {

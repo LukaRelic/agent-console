@@ -4,6 +4,7 @@ import { Conversation } from './Conversation.tsx';
 import type { Agent, Comment, Issue, Pull } from './github.ts';
 import { compose, isChat, isTask, taskBody, titleFrom, toTask, type Task, type Worker } from './model.ts';
 import { NewTask, type Draft } from './NewTask.tsx';
+import { RepositoryPicker } from './RepositoryPicker.tsx';
 import { usePolling } from './polling.ts';
 import { NEEDS_YOU, WorkList } from './WorkList.tsx';
 
@@ -15,11 +16,17 @@ interface Overview {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function Workspace({ github, repository, onSignOut }: Connection & { onSignOut: () => void }) {
+interface Props extends Connection {
+  onSwitch: (repo: string) => Promise<void>;
+  onSignOut: () => void;
+}
+
+export function Workspace({ github, repository, onSwitch, onSignOut }: Props) {
   const [overview, setOverview] = useState<Overview>();
   const [selected, setSelected] = useState<number>();
   const [draft, setDraft] = useState<Draft>();
   const [error, setError] = useState('');
+  const [switchError, setSwitchError] = useState('');
   const [pane, setPane] = useState<'chats' | 'talk' | 'work'>('talk');
 
   const refresh = useCallback(async () => {
@@ -89,10 +96,11 @@ export function Workspace({ github, repository, onSignOut }: Connection & { onSi
     <div className="workspace" data-pane={pane}>
       <header className="top">
         <strong>Agent Console</strong>
-        <a href={`https://github.com/${repository.full_name}`} target="_blank" rel="noreferrer">{repository.full_name}</a>
+        <RepositoryPicker current={repository.full_name} onSwitch={onSwitch} onError={setSwitchError} />
+        <a href={`https://github.com/${repository.full_name}`} target="_blank" rel="noreferrer">GitHub</a>
         <button className="quiet" onClick={onSignOut}>Sign out</button>
       </header>
-      {error && <p className="error banner" role="alert">{error}</p>}
+      {(switchError || error) && <p className="error banner" role="alert">{switchError || error}</p>}
 
       <nav className="chats" aria-label="Chats">
         <button className="primary" onClick={() => select(undefined)}>New chat</button>
