@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Sign in with a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new?name=agent-console&expires_in=90&issues=write&pull_requests=read) for the repository the agents work in. It needs issues (read and write) and pull requests (read). It must belong to the repository's owner, because the agents listen to nobody else.
+Sign in with a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new?name=agent-console&expires_in=90&issues=write&pull_requests=read) for the repository the agents work in. Select that repository under “Only select repositories”. It needs issues (read and write) and pull requests (read). It must belong to the repository's owner, because the agents listen to nobody else.
 
 The repository needs the workflows from ai-testing, including `chat.yml`.
 
