@@ -31,6 +31,7 @@ export interface Pull {
   title: string;
   body: string | null;
   draft: boolean;
+  labels: { name: string }[];
   html_url: string;
 }
 

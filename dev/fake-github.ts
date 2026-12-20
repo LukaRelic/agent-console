@@ -34,8 +34,8 @@ export function fakeGitHub(answerAfterMs: number) {
     issue(7, 'Reject an invalid PORT', ['agent:copilot'], 'closed'),
   ];
   const pulls = [
-    { number: 30, title: 'Plan: notes', body: 'Closes #21', draft: false, html_url: 'https://github.com/LukaRelic/ai-testing/pull/30' },
-    { number: 31, title: 'Store notes', body: 'Closes #22', draft: false, html_url: 'https://github.com/LukaRelic/ai-testing/pull/31' },
+    { number: 30, title: 'Plan: notes', body: 'Closes #21', draft: false, labels: [], html_url: 'https://github.com/LukaRelic/ai-testing/pull/30' },
+    { number: 31, title: 'Store notes', body: 'Closes #22', draft: false, labels: labels('needs-you'), html_url: 'https://github.com/LukaRelic/ai-testing/pull/31' },
   ];
   const rows: Row[] = [];
   const add = (number: number, login: string, body: string) => {

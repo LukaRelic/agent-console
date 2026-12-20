@@ -10,7 +10,9 @@ const comment = (login: string, body: string, issue = 1): Comment => ({
 const issue = (labels: string[], more: Partial<Issue> = {}): Issue => ({
   number: 1, title: 'T', body: '', state: 'open', state_reason: null, html_url: '', labels: labels.map((name) => ({ name })), ...more,
 });
-const pull = (body: string, draft = false): Pull => ({ number: 9, title: '', body, draft, html_url: '' });
+const pull = (body: string, draft = false, labels: string[] = []): Pull => ({
+  number: 9, title: '', body, draft, html_url: '', labels: labels.map((name) => ({ name })),
+});
 const FINISHED = '**Claude finished @me\'s task in 5s** —— [View job](x)\n\n---\nHello';
 
 test('messages know their author, recipients and text, and strangers are left out', () => {
@@ -43,7 +45,8 @@ test('an agent owes an answer until it finishes or runs out of time', () => {
 test('a task’s status follows its labels, pull request and latest comment', () => {
   const status = (item: Issue, pulls: Pull[] = [], recent: Comment[] = []) => toTask(item, pulls, recent).status;
   expect(status(issue(['agent:claude']))).toBe('working');
-  expect(status(issue(['agent:claude']), [pull('Closes #1')])).toBe('review');
+  expect(status(issue(['agent:claude']), [pull('Closes #1')])).toBe('reviewing');
+  expect(status(issue(['agent:copilot']), [pull('Fixes #1', true, ['needs-you'])])).toBe('decide');
   expect(status(issue(['agent:claude']), [pull('Closes #12')])).toBe('working');
   expect(status(issue(['agent:copilot']), [pull('- Fixes o/r#1', true)])).toBe('working');
   expect(status(issue(['agent:plan']), [pull('Closes #1')])).toBe('approve-plan');
