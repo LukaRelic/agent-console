@@ -60,7 +60,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .row small { display: block; }
 .work h2 { font-size: 13px; color: var(--muted); padding: 0 10px 4px; }
 .task > a { display: inline-block; margin: 2px 10px 8px; font-size: 13px; font-weight: 600; }
-:is(.answer, .decide, .approve-plan) small { color: var(--attention); font-weight: 600; }
+:is(.answer, .decide, .approve-plan, .approve-tests, .merge) small { color: var(--attention); font-weight: 600; }
 
 .talk { grid-area: talk; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface); border-inline: 1px solid var(--line); }
 .title { display: flex; align-items: baseline; gap: 16px; padding: 14px 28px; border-bottom: 1px solid var(--line); }

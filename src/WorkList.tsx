@@ -2,6 +2,8 @@ import type { Status, Task } from './model.ts';
 
 export const statusText: Record<Status, string> = {
   'approve-plan': 'Plan ready for your approval',
+  'approve-tests': 'Approve the tests on GitHub',
+  merge: 'Approved by the other agent, ready to merge',
   decide: 'Needs your decision',
   answer: 'Needs your answer',
   working: 'In progress',
@@ -12,7 +14,7 @@ export const statusText: Record<Status, string> = {
 };
 const workerText = { plan: 'Planner', claude: 'Claude', copilot: 'Copilot' };
 
-export const NEEDS_YOU: Status[] = ['answer', 'approve-plan', 'decide'];
+export const NEEDS_YOU: Status[] = ['answer', 'approve-plan', 'approve-tests', 'merge', 'decide'];
 const GROUPS: { title: string; statuses: Status[]; limit?: number }[] = [
   { title: 'Needs you', statuses: NEEDS_YOU },
   { title: 'In progress', statuses: ['working', 'reviewing', 'queued'] },
@@ -47,7 +49,7 @@ export function WorkList({ tasks, loading, selected, onSelect, onNew }: Props) {
                     <small>{[worker && workerText[worker], statusText[status]].filter(Boolean).join(' · ')}</small>
                   </button>
                   {pull && NEEDS_YOU.includes(status) && (
-                    <a href={pull.html_url} target="_blank" rel="noreferrer">Review on GitHub</a>
+                    <a href={pull.html_url} target="_blank" rel="noreferrer">Open on GitHub</a>
                   )}
                 </li>
               ))}

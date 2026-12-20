@@ -47,6 +47,8 @@ test('a task’s status follows its labels, pull request and latest comment', ()
   expect(status(issue(['agent:claude']))).toBe('working');
   expect(status(issue(['agent:claude']), [pull('Closes #1')])).toBe('reviewing');
   expect(status(issue(['agent:copilot']), [pull('Fixes #1', true, ['needs-you'])])).toBe('decide');
+  expect(status(issue(['agent:copilot']), [pull('Fixes #1', true, ['approve-tests'])])).toBe('approve-tests');
+  expect(status(issue(['agent:claude']), [pull('Closes #1', false, ['ready-to-merge'])])).toBe('merge');
   expect(status(issue(['agent:claude']), [pull('Closes #12')])).toBe('working');
   expect(status(issue(['agent:copilot']), [pull('- Fixes o/r#1', true)])).toBe('working');
   expect(status(issue(['agent:plan']), [pull('Closes #1')])).toBe('approve-plan');

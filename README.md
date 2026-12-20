@@ -4,7 +4,7 @@ A web app for talking with Claude and Copilot and handing them work. It is the f
 
 - **Chat** with Claude, Copilot or both. Each chat is an issue labelled `chat`, and the agents answer in its comments.
 - **Turn an answer into a task.** Have it planned first, or give it straight to one agent.
-- **Follow the work:** what needs you, what is in progress and what is finished. You approve plans on GitHub. Results merge by themselves once the other agent has approved them, and come to you only when the agents are stuck.
+- **Follow the work:** what needs you, what is in progress and what is finished. You approve plans on GitHub. Once the other agent has approved a result, it merges by itself or waits for you, depending on the repository's settings.
 
 There is no server. The app runs in the browser and talks only to GitHub's API.
 

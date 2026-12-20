@@ -67,7 +67,7 @@ export const isTask = (issue: Issue) =>
   !isChat(issue) &&
   (workerOf(issue) !== undefined || hasLabel(issue, 'plan-task') || (issue.body ?? '').includes(TASK_MARKER));
 
-export type Status = 'approve-plan' | 'decide' | 'answer' | 'working' | 'reviewing' | 'queued' | 'done' | 'cancelled';
+export type Status = 'approve-plan' | 'approve-tests' | 'merge' | 'decide' | 'answer' | 'working' | 'reviewing' | 'queued' | 'done' | 'cancelled';
 
 export interface Task {
   issue: Issue;
@@ -79,6 +79,8 @@ export interface Task {
 const closes = (pull: Pull, issue: number) =>
   new RegExp(`\\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\\s+([\\w.-]+/[\\w.-]+)?#${issue}\\b`, 'i').test(pull.body ?? '');
 
+const labelled = (pull: Pull, label: string) => pull.labels.some(({ name }) => name === label);
+
 /** `recent` holds the repository's latest comments, newest first. */
 export function toTask(issue: Issue, pulls: Pull[], recent: Comment[]): Task {
   const worker = workerOf(issue);
@@ -87,8 +89,10 @@ export function toTask(issue: Issue, pulls: Pull[], recent: Comment[]): Task {
   const stopped = last?.user?.login === 'github-actions[bot]' && STOPPED.test(last.body);
   let status: Status;
   if (issue.state === 'closed') status = issue.state_reason === 'not_planned' ? 'cancelled' : 'done';
-  // The platform's review loop adds this label when it can't finish something itself.
-  else if (pull?.labels.some(({ name }) => name === 'needs-you')) status = 'decide';
+  // The platform's review loop adds these labels when it needs a person.
+  else if (pull && labelled(pull, 'needs-you')) status = 'decide';
+  else if (pull && labelled(pull, 'approve-tests')) status = 'approve-tests';
+  else if (pull && labelled(pull, 'ready-to-merge')) status = 'merge';
   // Copilot opens its pull request as a draft when it starts, not when it finishes.
   else if (pull && !pull.draft) status = worker === 'plan' ? 'approve-plan' : 'reviewing';
   else if (stopped) status = 'answer';
