@@ -67,7 +67,7 @@ export const isTask = (issue: Issue) =>
   !isChat(issue) &&
   (workerOf(issue) !== undefined || hasLabel(issue, 'plan-task') || (issue.body ?? '').includes(TASK_MARKER));
 
-export type Status = 'approve-plan' | 'review' | 'answer' | 'working' | 'queued' | 'done' | 'cancelled';
+export type Status = 'approve-plan' | 'decide' | 'answer' | 'working' | 'reviewing' | 'queued' | 'done' | 'cancelled';
 
 export interface Task {
   issue: Issue;
@@ -87,8 +87,10 @@ export function toTask(issue: Issue, pulls: Pull[], recent: Comment[]): Task {
   const stopped = last?.user?.login === 'github-actions[bot]' && STOPPED.test(last.body);
   let status: Status;
   if (issue.state === 'closed') status = issue.state_reason === 'not_planned' ? 'cancelled' : 'done';
+  // The platform's review loop adds this label when it can't finish something itself.
+  else if (pull?.labels.some(({ name }) => name === 'needs-you')) status = 'decide';
   // Copilot opens its pull request as a draft when it starts, not when it finishes.
-  else if (pull && !pull.draft) status = worker === 'plan' ? 'approve-plan' : 'review';
+  else if (pull && !pull.draft) status = worker === 'plan' ? 'approve-plan' : 'reviewing';
   else if (stopped) status = 'answer';
   else if (worker) status = 'working';
   else status = hasLabel(issue, 'plan-task') ? 'queued' : 'answer';

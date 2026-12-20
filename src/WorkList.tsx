@@ -2,19 +2,20 @@ import type { Status, Task } from './model.ts';
 
 export const statusText: Record<Status, string> = {
   'approve-plan': 'Plan ready for your approval',
-  review: 'Ready for your review',
+  decide: 'Needs your decision',
   answer: 'Needs your answer',
   working: 'In progress',
+  reviewing: 'Being reviewed by the other agent',
   queued: 'Waiting for earlier tasks',
   done: 'Done',
   cancelled: 'Cancelled',
 };
 const workerText = { plan: 'Planner', claude: 'Claude', copilot: 'Copilot' };
 
-export const NEEDS_YOU: Status[] = ['answer', 'approve-plan', 'review'];
+export const NEEDS_YOU: Status[] = ['answer', 'approve-plan', 'decide'];
 const GROUPS: { title: string; statuses: Status[]; limit?: number }[] = [
   { title: 'Needs you', statuses: NEEDS_YOU },
-  { title: 'In progress', statuses: ['working', 'queued'] },
+  { title: 'In progress', statuses: ['working', 'reviewing', 'queued'] },
   { title: 'Finished', statuses: ['done', 'cancelled'], limit: 10 },
 ];
 
