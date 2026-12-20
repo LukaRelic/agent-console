@@ -42,10 +42,13 @@ export interface Repository {
 
 const API: string = import.meta.env.VITE_GITHUB_API ?? 'https://api.github.com';
 
-function explain(status: number, message: string): string {
+export function explain(status: number, message: string, repo: string): string {
   if (status === 401) return 'GitHub rejected the token. It may have expired or been revoked.';
   if (status === 403 && /rate limit/i.test(message)) return 'GitHub’s hourly limit is used up. Try again later.';
-  if (status === 403) return 'The token lacks a permission. It needs issues (read and write) and pull requests (read).';
+  // Any token can read a public repository, so one for the wrong repository fails only here, when writing.
+  if (status === 403 && /not accessible by personal access token/i.test(message)) {
+    return `GitHub refused this token. On GitHub, check that ${repo} is among the token’s selected repositories, and that it has issues (read and write) and pull requests (read).`;
+  }
   if (status === 404) return 'GitHub can’t find this. Check the repository name, and that the token has access to it.';
   return `GitHub answered with an error: ${message}`;
 }
@@ -74,7 +77,7 @@ export class GitHub {
       throw new Error('GitHub can’t be reached. Check your connection.');
     }
     const data = (await response.json().catch(() => ({}))) as T & { message?: string };
-    if (!response.ok) throw new Error(explain(response.status, data.message ?? ''));
+    if (!response.ok) throw new Error(explain(response.status, data.message ?? '', this.session.repo));
     return data;
   }
 
